@@ -9,11 +9,12 @@
     <link rel="stylesheet" href="styles.css">
     <script type="module" src="script.js"></script>
     <script type="module" src="site.js"></script>
+    <script type="module" src="planner.js"></script>
   </head>
   <body>
     <header>
       <a class="brand" href="#">Fern <span>&amp; Flow</span></a>
-      <nav aria-label="Main navigation"><a href="#catalog">Catalog</a><a href="#cart">Your order</a><a href="#visit">Find us</a><a href="#assistant">Ask us</a></nav>
+      <nav aria-label="Main navigation"><a href="#catalog">Catalog</a><a href="#planner">Layout planner</a><a href="#cart">Your order</a><a href="#visit">Find us</a><a href="#assistant">Ask us</a></nav>
     </header>
     <main>
       <section class="intro" aria-labelledby="welcome">
@@ -55,6 +56,30 @@
         </section>
       </div>
       <p id="cart-status" class="visually-hidden" role="status"></p>
+      <section id="planner" class="planner" aria-labelledby="planner-heading">
+        <h2 id="planner-heading">Layout planner</h2>
+        <p>Sketch a layout before you buy: place plants, stone and wood on the tank's front view, drag them around, and let the assistant check the plan against your light and CO2. The assistant can also propose a layout — every proposal gives the care-data reason each item sits where it sits. The draft is shared: what you place here, the assistant can read, check and adjust.</p>
+        <svg id="planner-canvas" viewBox="0 0 100 62" role="img" aria-label="Tank front view for the draft layout"></svg>
+        <p id="planner-status" role="status"></p>
+        <div id="planner-palette" class="planner-palette" aria-label="Add an item to the layout"></div>
+        <div class="planner-controls">
+          <label>Selected item size <input id="planner-scale" type="range" min="0.3" max="3" step="0.1" value="1" disabled></label>
+          <button id="planner-remove" type="button" disabled>Remove selected</button>
+          <button id="planner-clear" type="button">Clear layout</button>
+          <button id="planner-cart" type="button">Add the layout's items to my cart</button>
+        </div>
+        <div class="planner-controls">
+          <label>Style
+            <select id="planner-style">
+              <option value="iwagumi">Iwagumi (stone-focused)</option>
+              <option value="low-tech">Low-tech (no CO2, low light)</option>
+              <option value="jungle">Jungle (tall and dense)</option>
+            </select>
+          </label>
+          <button id="planner-propose" type="button">Propose a layout in this style</button>
+        </div>
+        <div id="planner-reasons" class="planner-reasons"></div>
+      </section>
       <section id="confirmation" class="confirmation" aria-labelledby="confirmation-heading" tabindex="-1" hidden>
         <p class="eyebrow">Thanks for stopping by</p>
         <h2 id="confirmation-heading">Demo order received!</h2>

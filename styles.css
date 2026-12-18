@@ -145,3 +145,17 @@ body > dialog button { margin-right: 8px; }
   .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
   .assistant-review dd { margin-bottom: 8px; }
 }
+
+/* Layout planner */
+.planner { margin: 2.5rem 0; }
+#planner-canvas { width: 100%; max-width: 720px; height: auto; display: block; background: #dff0ec; border: 2px solid #9db8ad; border-radius: 6px; touch-action: none; }
+#planner-canvas .tank-water { fill: #e8f4f8; }
+#planner-canvas .tank-substrate { fill: #cbb27f; }
+#planner-canvas .tank-guide { stroke: #ffffff; stroke-width: 0.25; stroke-dasharray: 1.5 1.5; opacity: 0.7; }
+#planner-canvas .piece { cursor: grab; }
+#planner-canvas .piece rect { stroke: rgba(0,0,0,0.25); stroke-width: 0.3; }
+#planner-canvas .piece.selected rect { stroke: #1e6b4f; stroke-width: 0.8; }
+#planner-canvas .piece-label { font-size: 2.6px; text-anchor: middle; fill: #10241b; pointer-events: none; }
+.planner-palette { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0; }
+.planner-controls { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 0.5rem 0; }
+.planner-reasons ul { margin: 0.4rem 0; }

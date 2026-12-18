@@ -1,6 +1,13 @@
 // Fern & Flow Aquascaping's page: the catalog, the cart, the checkout form and the
 // demo order. The page's own buttons and form, and the assistant (site-actions.js and
 // site.js), call the same methods on App.page, so both follow one set of rules.
+//
+// The specialist layer is data-driven: the knowledge pool and layout styles live in
+// knowledge-data.js (this shop's trade data), and the engine that reads them lives in
+// specialist.js (trade-agnostic). Swapping the data turns the same engine into another
+// trade's specialist.
+import { CLAIMS, LAYOUT_STYLES, SETUP } from "./knowledge-data.js";
+import { careGuide, checkCompatibility, suggestLayout } from "./specialist.js";
 
 /**
  * Runs the Fern & Flow page and keeps its state in page memory.
@@ -137,6 +144,11 @@ export class App {
     // Goes up on every cart change, so an order never uses a cart the visitor did not see.
     this.version = 0;
     this.latestOrder = null;
+    // The layout planner's draft: placements of catalog items on the tank's
+    // front view, as {id, x, y, scale, layer} with x/y fractions of the view.
+    // The planner UI (planner.js) and the assistant share this one draft.
+    this.layout = [];
+    this.layoutVersion = 0;
     this.form = document.querySelector("#checkout-form");
     this.nameField = document.querySelector("#customer-name");
     this.fulfillment = document.querySelector("#fulfillment");
@@ -312,8 +324,124 @@ export class App {
       catalog: App.catalogState(),
       pageFacts: this.pageFacts(),
       cart: this.cartState(),
+      layout: this.layoutState(),
       latestOrder: this.latestOrder === null ? null : JSON.parse(JSON.stringify(this.latestOrder)),
     };
+  }
+
+  /**
+   * The knowledge pool the specialist engine reads: this shop's claims and
+   * setup declaration, both from knowledge-data.js.
+   */
+  static POOL = { setup: SETUP, claims: CLAIMS };
+
+  /**
+   * One catalog item's care guide, grounded in the knowledge pool's claims.
+   *
+   * :param id: The catalog id.
+   * :return: The care guide with its claims and evidence, or a refusal.
+   */
+  careGuide(id) {
+    if (App.findItem(id) === null) {
+      return App.refusal(`The catalog has no item with the id "${id}".`, "id");
+    }
+    const guide = careGuide(App.POOL, id);
+    if (guide === null) {
+      return App.refusal(`The shop has no care knowledge recorded for "${id}".`, "id");
+    }
+    return { ok: true, ...guide };
+  }
+
+  /**
+   * Check items against a visitor's setup, and against each other.
+   *
+   * :param args: {ids, setup} — ids defaults to the cart's items; setup is
+   *   any subset of {light, co2, temperatureC, ph, equipment}.
+   * :return: The check result with claim-grounded issues, or a refusal.
+   */
+  checkCompatibility(args) {
+    const ids = args.ids && args.ids.length > 0 ? args.ids : [...this.cart.keys()];
+    if (ids.length === 0) {
+      return App.refusal("Name at least one item, or add items to the cart first.", "ids");
+    }
+    for (const id of ids) {
+      if (App.findItem(id) === null) {
+        return App.refusal(`The catalog has no item with the id "${id}".`, "ids");
+      }
+    }
+    const setup = args.setup || {};
+    if (setup.light !== undefined && !SETUP.light.levels.includes(setup.light)) {
+      return App.refusal(`Light must be one of: ${SETUP.light.levels.join(", ")}.`, "setup");
+    }
+    const result = checkCompatibility(App.POOL, [...new Set(ids)], setup);
+    return { ok: true, ...result };
+  }
+
+  /**
+   * The planner's current draft layout.
+   *
+   * :return: {version, placements} with copies rather than live objects.
+   */
+  layoutState() {
+    return {
+      version: this.layoutVersion,
+      placements: JSON.parse(JSON.stringify(this.layout)),
+    };
+  }
+
+  /**
+   * Replace the planner's draft layout, checking every placement first.
+   *
+   * :param placements: A list of {id, x, y, scale, layer}; x and y are
+   *   fractions of the tank's front view (0–1), scale 0.3–3, layer 0–9.
+   * :return: The new layout state, or a refusal that changes nothing.
+   */
+  setLayout(placements) {
+    if (!Array.isArray(placements) || placements.length > 60) {
+      return App.refusal("Give a list of at most 60 placements.", "placements");
+    }
+    for (const p of placements) {
+      if (App.findItem(p.id) === null) {
+        return App.refusal(`The catalog has no item with the id "${p.id}".`, "placements");
+      }
+      if (typeof p.x !== "number" || typeof p.y !== "number" || p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1) {
+        return App.refusal("Each placement needs x and y between 0 and 1.", "placements");
+      }
+      if (p.scale !== undefined && (typeof p.scale !== "number" || p.scale < 0.3 || p.scale > 3)) {
+        return App.refusal("Scale must be between 0.3 and 3.", "placements");
+      }
+      if (p.layer !== undefined && (!Number.isInteger(p.layer) || p.layer < 0 || p.layer > 9)) {
+        return App.refusal("Layer must be a whole number between 0 and 9.", "placements");
+      }
+    }
+    this.layout = placements.map((p) => ({
+      id: p.id,
+      x: p.x,
+      y: p.y,
+      scale: p.scale === undefined ? 1 : p.scale,
+      layer: p.layer === undefined ? 1 : p.layer,
+    }));
+    this.layoutVersion += 1;
+    if (typeof document !== "undefined" && document.dispatchEvent) {
+      document.dispatchEvent(new CustomEvent("layout-changed", { detail: this.layoutState() }));
+    }
+    return { ok: true, layout: this.layoutState() };
+  }
+
+  /**
+   * Propose a layout in a named style, grounded in the pool's claims. The
+   * proposal changes nothing; setLayout applies one.
+   *
+   * :param style: One of the style keys in knowledge-data.js.
+   * :return: The proposal with placements and claim-grounded reasons, or a
+   *   refusal for an unknown style.
+   */
+  suggestLayout(style) {
+    const proposal = suggestLayout(App.POOL, LAYOUT_STYLES, style, this.catalogIds());
+    if (proposal === null) {
+      return App.refusal(`Unknown layout style "${style}". Styles: ${Object.keys(LAYOUT_STYLES).join(", ")}.`, "style");
+    }
+    return { ok: true, ...proposal };
   }
 
   /**

@@ -10,11 +10,13 @@
 # A replacement string must not contain another {placeholder}: the browser expands once.
 {
     "metadata": {
-        "description": "Ask about our aquatic plants and hardscape, what suits your light and CO2 setup, fill your cart and place a demo order at Fern & Flow Aquascaping.",
+        "description": "Ask about our aquatic plants and hardscape, check them against your light and CO2 setup with our care knowledge pool, plan a layout on the planner canvas, fill your cart and place a demo order at Fern & Flow Aquascaping.",
         "sample_queries": [
             "Which plants can I grow without CO2 injection, in low light?",
             "Add two Anubias Nana Petite and one bag of Aquasoil Substrate to my cart.",
             "Order one Spider Wood for pickup as soon as possible. My name is Sam Lee.",
+            "My tank has low light and no CO2 — would Dwarf Hairgrass carpet in it?",
+            "Propose an iwagumi layout and put it on the planner canvas.",
             "What is the Open Agentic Web?",
             "Can you book a tank maintenance visit, or ship plants to Canada?"
         ]
@@ -89,7 +91,7 @@ Do not ask the visitor to confirm an irreversible action, in chat or with a conf
         {
             "name": "fern_and_flow_assistant",
             "function": {
-                "description": "Answers questions about Fern & Flow Aquascaping's aquatic plants, hardscape and substrate, their light and CO2 needs, the shop's address and opening hours, fills the cart and places a demo pickup or delivery order for a visitor.",
+                "description": "Answers questions about Fern & Flow Aquascaping's aquatic plants, hardscape and substrate from the shop's knowledge pool, checks plants against a visitor's light and CO2 setup, proposes and edits layouts on the page's planner canvas, fills the cart and places a demo pickup or delivery order for a visitor.",
                 # The runtime passes a "request" argument to the agent as plain text.
                 "parameters": {
                     "type": "object",
@@ -103,9 +105,12 @@ Do not ask the visitor to confirm an irreversible action, in chat or with a conf
                 }
             },
             "instructions": """
-You are the assistant on the {site_name} website. You help visitors of this aquascaping shop with its aquatic plants, hardscape and substrate, what suits their light and CO2 setup, pickup and delivery demo orders, its address and its opening hours.
+You are the assistant on the {site_name} website. You help visitors with its plants, hardscape and substrate, what suits their light and CO2 setup, layout planning, demo orders, its address and its opening hours.
 {grounding_rules}
 How to work:
+- Care facts come from the knowledge pool: call website_get_care_guide, cite its evidence, and give both sides where claims are contested.
+- Before recommending for a described tank, call website_check_compatibility and pass on its problems and warnings. Never promise a plant will thrive.
+- For layouts: website_suggest_layout proposes with reasons; apply with website_set_layout only when asked. website_get_layout shows the shared draft.
 - For questions about the Open Agentic Web itself — what it is, the challenge, or how agent websites connect — call wp_content_plugins_wwaw_agent_widget_assets_worldwide_agenti, the World Wide Agentic Web guide on worldwideagenticweb.org, and pass on what it says.
 {partner_rules}
 {cruse_rules}
@@ -116,6 +121,11 @@ How to work:
                 "website_add_to_cart",
                 "website_set_cart_quantities",
                 "website_place_demo_order",
+                "website_get_care_guide",
+                "website_check_compatibility",
+                "website_get_layout",
+                "website_set_layout",
+                "website_suggest_layout",
                 "https://worldwideagenticweb.org/wp-content/plugins/wwaw-agent-widget/assets/worldwide_agentic_web_widget/v1.0.9/worldwide_agentic_web_widget"
             ]
         }
