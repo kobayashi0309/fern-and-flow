@@ -1,0 +1,147 @@
+/* Fern & Flow Aquascaping — page styles. */
+:root {
+  --ink: #20302a;
+  --green: #1e6b4f;
+  --green-dark: #14503a;
+  --paper: #f7f5ef;
+  --card: #ffffff;
+  --line: #d9ddd3;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 16px/1.55 system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 18px 28px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+.brand { font-size: 1.35rem; font-weight: 700; color: var(--ink); text-decoration: none; }
+.brand span { color: var(--green); }
+nav a { margin-left: 18px; color: var(--green-dark); text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+main { max-width: 1080px; margin: 0 auto; padding: 8px 20px 48px; }
+.eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.78rem; color: var(--green); font-weight: 600; }
+.intro h1 { font-size: 2.2rem; line-height: 1.15; margin: 6px 0 10px; }
+.demo-note { color: #6b7263; font-size: 0.9rem; }
+.ordering-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; margin-top: 12px; }
+.catalog-items { display: grid; gap: 14px; }
+.catalog-item {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 18px;
+}
+.item-heading { display: flex; justify-content: space-between; align-items: baseline; }
+.item-heading h3 { margin: 0; font-size: 1.05rem; }
+.item-heading strong { color: var(--green-dark); }
+.catalog-item p { margin: 6px 0; }
+.item-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.labels { font-size: 0.85rem; color: var(--green-dark); font-weight: 600; }
+button {
+  font: inherit;
+  background: var(--green);
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+button:hover { background: var(--green-dark); }
+button:disabled { background: #9db3a8; cursor: not-allowed; }
+.cart {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  position: sticky;
+  top: 16px;
+}
+.cart-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.cart-line { display: flex; justify-content: space-between; }
+.quantity-controls { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+.quantity-controls button { padding: 2px 10px; }
+.quantity-controls .remove { background: transparent; color: var(--green-dark); border: 1px solid var(--line); }
+.total { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 10px; }
+form label { display: block; margin: 12px 0 4px; font-weight: 600; }
+form input, form select, form textarea {
+  width: 100%;
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+form small { color: #6b7263; }
+#place-order { width: 100%; margin-top: 16px; }
+.confirmation { background: #eef6f1; border: 1px solid var(--green); border-radius: 12px; padding: 18px 22px; margin-top: 28px; }
+.visit { margin-top: 36px; }
+footer { border-top: 1px solid var(--line); padding: 18px 28px; color: #6b7263; font-size: 0.9rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 820px) {
+  .ordering-layout { grid-template-columns: 1fr; }
+  .cart { position: static; }
+}
+
+/* Assistant layout. The runtime reads these variables for its chat, settings and
+   agent panels. White text sits on --ns-primary and --ns-accent, so both are dark
+   enough for at least 4.5:1 contrast with white. */
+.assistant { margin-top: 48px; }
+#agent-app {
+  --ns-font: system-ui, sans-serif;
+  --ns-bg: #ffffff;
+  --ns-fg: #20302a;
+  --ns-primary: #1e6b4f;
+  --ns-accent: #1e6b4f;
+  --ns-border: #d9ddd3;
+  --ns-panelbg: #ffffff;
+  --ns-msgbg: #eef6f1;
+  --ns-muted: #5c665c;
+}
+.assistant-tools { margin-top: 12px; }
+.assistant-settings { margin-top: 8px; }
+/* Set the height once the runtime has mounted the chat, so a failed load leaves no
+   empty box. */
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 720px; }
+#agent-app .ns-chat { background: var(--ns-bg); }
+#agent-app input[type="checkbox"],
+#agent-app input[type="radio"] { width: auto; }
+#agent-app .ns-header { flex-wrap: wrap; }
+#agent-app .ns-settings-body label { margin: 4px 0; font-weight: 400; }
+#agent-app .ns-w-label { font-family: inherit; }
+#agent-app .ns-widget label { margin: 0; }
+#agent-app .ns-w-radio label,
+#agent-app .ns-w-multi label,
+#agent-app .ns-w-toggle { font-weight: 400; }
+#agent-app .ns-w-toggle { font-size: 13px; }
+#agent-app button { margin: 0; }
+#agent-app .ns-w-choice { color: var(--ns-fg); }
+#agent-app .ns-devtoggle:not(.on):hover,
+#agent-app .ns-modal-close:hover { background: transparent; }
+#agent-app .ns-w-choice:disabled:hover { background: #fafbfc; }
+#agent-app .ns-consent { background: #fffbeb; }
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
+#agent-app .ns-msg { overflow-wrap: break-word; }
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app .ns-consent-actions button { white-space: nowrap; }
+
+body > dialog h2 { margin: 0 0 12px; font: 700 1.25em system-ui, sans-serif; }
+body > dialog button { margin-right: 8px; }
+.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 1px solid #888; border-radius: 12px; padding: 24px; font: 16px system-ui, sans-serif; }
+.assistant-review dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 4px 16px; margin: 12px 0; }
+.assistant-review dt { font-weight: 600; }
+.assistant-review dd { margin: 0; overflow-wrap: anywhere; }
+.assistant-review details { margin: 12px 0; }
+.assistant-review pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-review .assistant-decline { background: transparent; color: inherit; border: 1px solid currentColor; }
+
+@media (max-width: 760px) {
+  .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
+  .assistant-review dd { margin-bottom: 8px; }
+}

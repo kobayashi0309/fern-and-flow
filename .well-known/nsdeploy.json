@@ -1,0 +1,18 @@
+{
+  "exports": [
+    {
+      "aliases": [
+        "fern_and_flow",
+        "fern_and_flow_assistant"
+      ],
+      "front_man": "fern_and_flow_assistant",
+      "network": "fern_and_flow",
+      "url": "fern_and_flow"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  },
+  "protocol": "nsdeploy-link/v1"
+}

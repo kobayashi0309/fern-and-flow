@@ -1,0 +1,7 @@
+{
+  "available": false,
+  "front_man": "fern_and_flow_assistant",
+  "network": "fern_and_flow",
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "reason": "This is a static bundle; a public MCP facade requires an application host."
+}
